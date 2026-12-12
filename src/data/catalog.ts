@@ -12,16 +12,24 @@ export function buildWhatsAppOrderUrl(message: string): string {
 }
 
 export const IMAGES = {
-  heroFeast: '/src/assets/images/hero_nigerian_feast_1797016899629.jpg',
-  driedSeafood: '/src/assets/images/bundle_dried_seafood_1797016899670.jpg',
-  palmOilSpices: '/src/assets/images/bundle_palm_oil_spices_1797016899519.jpg',
-  staplesGrains: '/src/assets/images/bundle_staples_grains_1797016900555.jpg',
-  jollofSuya: '/src/assets/images/dish_jollof_suya_1797016901339.jpg',
-  akureDiningRoom: '/src/assets/images/dining_akure_interior_1797016900924.jpg',
+  heroFeast: '/catalog/hamper-vitali-holidays.jpeg',
+  driedSeafood: '/catalog/hamper-peas-flakes.jpeg',
+  palmOilSpices: '/catalog/hamper-cashew-open.jpeg',
+  staplesGrains: '/catalog/hamper-vitali-rice.jpeg',
+  jollofSuya: '/catalog/hamper-charminar-wicker.jpeg',
+  akureDiningRoom: '/catalog/hamper-car-christmas.jpeg',
+  giftTag: '/catalog/hamper-gift-tag.jpeg',
+  blueBasin: '/catalog/hamper-blue-basin.jpeg',
+  optionA: '/catalog/option-a.jpeg',
+  optionB: '/catalog/option-b.jpeg',
+  optionC: '/catalog/option-c.jpeg',
+  optionD: '/catalog/option-d.jpeg',
+  optionE: '/catalog/option-e.jpeg',
 } as const;
 
 export type ExportCategoryKey =
   | 'All'
+  | 'Hampers'
   | 'Seafood'
   | 'Soup Essentials'
   | 'Oils'
@@ -54,6 +62,9 @@ export interface PantryProduct {
   description: string;
   priceNaira: number;
   image: string;
+  photo: string;
+  imageFit?: 'cover' | 'contain';
+  itemsList?: string[];
   type: 'package';
 }
 
@@ -79,145 +90,275 @@ export interface ReviewItem {
 
 export const EXPORT_CATEGORIES: ExportCategorySummary[] = [
   {
-    id: 'cat-seafood',
-    name: 'Dried Seafood',
-    countLabel: '20+ products',
-    description: 'Stockfish, crayfish, dried catfish, smoked fish - vacuum sealed',
-    filterKey: 'Seafood',
-    image: IMAGES.driedSeafood,
+    id: 'cat-hampers',
+    name: 'Christmas Hampers',
+    countLabel: '5 festive options',
+    description: 'Wicker baskets wrapped in tulle — Options A to E for Christmas 2026',
+    filterKey: 'Hampers',
+    image: IMAGES.heroFeast,
   },
   {
     id: 'cat-staples',
     name: 'Staples & Grains',
-    countLabel: '25+ products',
-    description: 'Garri, yam flour, egusi, ogbono, beans, and more',
+    countLabel: 'Rice, oats & flakes',
+    description: 'Basmati rice, cornflakes, rolled oats, and Golden Penny sugar',
     filterKey: 'Staples',
     image: IMAGES.staplesGrains,
   },
   {
     id: 'cat-oils',
-    name: 'Oils & Spices',
-    countLabel: '15+ products',
-    description: 'Palm oil, groundnut oil, suya spice, cameroon pepper',
+    name: 'Oils & Spreads',
+    countLabel: 'Pantry essentials',
+    description: 'Laziz premium oil, chocolate spread, jam, and Vitali bread spread',
     filterKey: 'Oils',
     image: IMAGES.palmOilSpices,
   },
   {
     id: 'cat-bundles',
-    name: 'Bundle Packages',
-    countLabel: '10+ bundles',
-    description: 'Complete foodstuff bundles for households across Nigeria & abroad',
+    name: 'Gift Baskets',
+    countLabel: 'Ready to deliver',
+    description: 'Hand-packed hampers with holiday tags, bows, and kitchen gifts',
     filterKey: 'Bundle',
-    image: IMAGES.heroFeast,
+    image: IMAGES.jollofSuya,
   },
 ];
 
 export const EXPORT_FILTER_TABS: ExportCategoryKey[] = [
   'All',
-  'Seafood',
-  'Soup Essentials',
+  'Hampers',
   'Oils',
   'Staples',
-  'Spices',
   'Snacks',
   'Bundle',
 ];
 
 export const PANTRY_PRODUCTS: PantryProduct[] = [
   {
-    id: 'pkg-dried-fish',
-    name: 'Premium Dried Fish Bundle',
+    id: 'pkg-hamper-a',
+    name: 'Christmas Hamper 2026 — Option A',
+    tag: 'Flagship',
+    weight: '32 essential items',
+    category: 'Hampers',
+    description:
+      'Our grandest holiday basket: Checkers custard, cornflakes, Laziz 5L oil, Exeter corned beef, Heinz ketchup, a 16-piece dinner set, BP machine, and wooden kitchen utensils — worth ₦300,000.',
+    priceNaira: 300000,
+    image: IMAGES.optionA,
+    photo: IMAGES.jollofSuya,
+    imageFit: 'contain',
+    itemsList: [
+      'Checkers Custard 2kg',
+      'Kitchen Towel',
+      'Cookies',
+      'Tomato Paste 1kg',
+      'Rolled Oat 1kg',
+      'Cashew Nut & Groundnut',
+      'Chinchin',
+      'Nestle Coffee Mate & Gold',
+      'Peak Milk 400g & Milo 400g',
+      'Laziz Premium Oil 5L',
+      'Golden Penny Sugar',
+      'Cornflakes & Chocolate Spread',
+      'Jam & Heinz Ketchup',
+      'Foil, Cling Film & Baking Paper',
+      'Morning Fresh (Big)',
+      'Pink Himalaya Salt & Knorr Cubes',
+      'Sweet Corn, Green Pea & Baked Beans',
+      'Exeter Corned Beef (Big)',
+      'Gift: 16-Piece Dinner Set',
+      'Gift: BP Machine + 6pc Wooden Utensils',
+    ],
+    type: 'package',
+  },
+  {
+    id: 'pkg-hamper-b',
+    name: 'Christmas Hamper 2026 — Option B',
     tag: 'Bestseller',
-    weight: '5kg Pack',
-    category: 'Seafood',
+    weight: '32 festive items',
+    category: 'Hampers',
     description:
-      'Assorted Nigerian dried fish (stockfish, crayfish, dried catfish) - 5kg export pack, vacuum sealed for freshness',
-    priceNaira: 500,
-    image: IMAGES.driedSeafood,
+      'A complete family hamper with custard, coffee, Milo, 5L oil, canned vegetables, baked beans, an 8-piece dinner set, BP machine, and kitchen napkin pack — worth ₦250,000.',
+    priceNaira: 250000,
+    image: IMAGES.optionB,
+    photo: IMAGES.driedSeafood,
+    imageFit: 'contain',
+    itemsList: [
+      'Checkers Custard 2kg',
+      'Kitchen Towel & Napkin Pack',
+      'Cookies & Chinchin',
+      'Tomato Paste 1kg',
+      'Rolled Oat 1kg',
+      'Cashew Nut & Groundnut',
+      'Nestle Coffee Mate & Gold',
+      'Peak Milk 400g & Milo 400g',
+      'Laziz Premium Oil 5L',
+      'Golden Penny Sugar',
+      'Cornflakes & Chocolate Spread',
+      'Jam & Heinz Ketchup',
+      'Foil, Cling Film & Baking Paper',
+      'Morning Fresh (Big)',
+      'Pink Himalaya Salt & Knorr Cubes',
+      'Sweet Corn, Green Pea & Baked Beans',
+      'Exeter Corned Beef (Big)',
+      'Gift: 8-Piece Dinner Set',
+      'Gift: BP Machine',
+    ],
     type: 'package',
   },
   {
-    id: 'pkg-ogbono-egusi',
-    name: 'Ogbono & Egusi Collection',
+    id: 'pkg-hamper-c',
+    name: 'Christmas Hamper 2026 — Option C',
     tag: 'Popular',
-    weight: '10kg Pack',
-    category: 'Soup Essentials',
+    weight: '19 curated items',
+    category: 'Hampers',
     description:
-      'Ground ogbono seeds and egusi (melon seeds) combo - 10kg total, perfect for authentic Nigerian soups',
-    priceNaira: 1000,
-    image: IMAGES.staplesGrains,
+      'Includes 5kg Basmati rice, Checkers custard, rolled oats, cashew, chin chin, Laziz 5L oil, an 8-piece dinner set, and BP machine — worth ₦200,000.',
+    priceNaira: 200000,
+    image: IMAGES.optionC,
+    photo: IMAGES.staplesGrains,
+    imageFit: 'contain',
+    itemsList: [
+      'Checkers Custard 2kg',
+      'Kitchen Towel',
+      'Cookies',
+      'Basmati Rice 5kg',
+      'Tomato Paste 500g',
+      'Rolled Oat 1kg',
+      'Cashew Nut & Groundnut',
+      'Chinchin',
+      'Nestle Coffee Mate & Gold',
+      'Peak Milk 400g & Milo 400g',
+      'Laziz Premium Oil 5L',
+      'Golden Penny Sugar',
+      'Cornflakes',
+      'Chocolate Spread',
+      'Gift: 8-Piece Dinner Set',
+      'Gift: BP Machine',
+    ],
     type: 'package',
   },
   {
-    id: 'pkg-palm-oil',
-    name: 'Premium Palm Oil',
-    tag: 'Organic',
-    weight: '25L',
-    category: 'Oils',
+    id: 'pkg-hamper-d',
+    name: 'Christmas Hamper 2026 — Option D',
+    tag: 'Family Gift',
+    weight: '17 premium products',
+    category: 'Hampers',
     description:
-      'Pure Nigerian red palm oil, cold-pressed and unrefined - 25 liters in export-grade containers',
-    priceNaira: 2500,
-    image: IMAGES.palmOilSpices,
+      'Seventeen thoughtful staples: custard, kitchen towel, cookies, tomato paste, oats, cashew, coffee, Milo, 5L oil, sugar, and a 6-piece dinner set — worth ₦150,000.',
+    priceNaira: 150000,
+    image: IMAGES.optionD,
+    photo: IMAGES.akureDiningRoom,
+    imageFit: 'contain',
+    itemsList: [
+      'Checkers Custard 2kg',
+      'Kitchen Towel',
+      'Cookies',
+      'Tomato Paste 500g',
+      'Rolled Oat 1kg',
+      'Cashew Nut & Groundnut',
+      'Chinchin',
+      'Nestle Coffee Mate',
+      'Nestle Coffee Gold',
+      'Peak Milk 400g',
+      'Milo 400g',
+      'Laziz Premium Oil 5L',
+      'Golden Penny Sugar',
+      'Cornflakes',
+      'Chocolate Spread',
+      'Gift: 6-Piece Dinner Set',
+    ],
     type: 'package',
   },
   {
-    id: 'pkg-yam-garri',
-    name: 'Yam Flour & Garri Bundle',
-    tag: 'Essential',
-    weight: '20kg Pack',
-    category: 'Staples',
+    id: 'pkg-hamper-e',
+    name: 'Christmas Hamper 2026 — Option E',
+    tag: 'Sweet Start',
+    weight: 'Joyful essentials',
+    category: 'Hampers',
     description:
-      'Authentic pounded yam flour and premium garri (cassava flakes) - 20kg combo pack',
-    priceNaira: 2000,
-    image: IMAGES.staplesGrains,
+      'A warm starter hamper with custard, cookies, tomato paste, oat 400g, chin chin, milk, Milo, 3L oil, cornflakes, chocolate spread, and a 6-piece dinner set — worth ₦100,000.',
+    priceNaira: 100000,
+    image: IMAGES.optionE,
+    photo: IMAGES.blueBasin,
+    imageFit: 'contain',
+    itemsList: [
+      'Checkers Custard 2kg',
+      'Kitchen Towel',
+      'Cookies',
+      'Tomato Paste 500g',
+      'Oat 400g',
+      'Chinchin',
+      'Peak Milk 400g',
+      'Milo 400g',
+      'Laziz Oil 3 Litres',
+      'Golden Penny Sugar',
+      'Cornflakes',
+      'Chocolate Spread',
+      'Groundnut',
+      'Gift: 6-Piece Dinner Set',
+    ],
     type: 'package',
   },
   {
-    id: 'pkg-spice-collection',
-    name: 'Nigerian Spice Collection',
-    tag: 'Complete Set',
-    weight: '5kg Assorted',
-    category: 'Spices',
-    description:
-      'Complete spice set: suya spice, cameroon pepper, locust beans (iru), dried pepper - 5kg assorted',
-    priceNaira: 500,
-    image: IMAGES.palmOilSpices,
-    type: 'package',
-  },
-  {
-    id: 'pkg-smoked-fish',
-    name: 'Smoked Fish Premium Box',
-    tag: 'Premium',
-    weight: '8kg Pack',
-    category: 'Seafood',
-    description:
-      'Premium smoked mackerel and catfish, traditionally smoked - 8kg vacuum-sealed export pack',
-    priceNaira: 800,
-    image: IMAGES.driedSeafood,
-    type: 'package',
-  },
-  {
-    id: 'pkg-plantain-snacks',
-    name: 'Plantain & Snacks Export Box',
-    tag: 'Family Size',
-    weight: '15kg Pack',
+    id: 'pkg-wicker-cashew',
+    name: 'Open Wicker Cashew Basket',
+    tag: 'Ready Today',
+    weight: 'Hand-packed hamper',
     category: 'Snacks',
     description:
-      'Plantain flour, chin chin, and dried plantain chips - 15kg variety pack for fast dispatch',
-    priceNaira: 1500,
-    image: IMAGES.staplesGrains,
+      'Golden Penny cube sugar, Exeter corned beef, roasted cashews, chinchin jars, and Fun Snax cornflakes packed in a red-weave wicker basket — photographed fresh from dispatch.',
+    priceNaira: 85000,
+    image: IMAGES.palmOilSpices,
+    photo: IMAGES.palmOilSpices,
+    itemsList: [
+      'Fun Snax Cornflakes',
+      'Roasted Cashews & Peanuts',
+      'Chinchin Snack Jar',
+      'Exeter Corned Beef',
+      'Golden Penny Cube Sugar',
+      'Red-Weave Wicker Basket & Tulle Bow',
+    ],
     type: 'package',
   },
   {
-    id: 'pkg-ultimate-bundle',
-    name: 'Ultimate Nigerian Foodstuff Bundle',
-    tag: 'Best Value',
-    weight: '50kg Mega Pack',
+    id: 'pkg-vitali-rice',
+    name: 'Basmati Rice & Spread Hamper',
+    tag: 'Holiday Tag',
+    weight: 'Wicker + tulle wrap',
+    category: 'Staples',
+    description:
+      'India Gate basmati rice, Vitali bread spread, Fun Snax cornflakes, and pure cooking oil, tied with a Happy Holidays snowman tag and curling ribbon.',
+    priceNaira: 120000,
+    image: IMAGES.heroFeast,
+    photo: IMAGES.staplesGrains,
+    itemsList: [
+      'India Gate Basmati Rice',
+      'Vitali Bread Spread',
+      'Fun Snax Cornflakes',
+      'Pure Cooking Oil Bottle',
+      'Festive Mug / Gift Box',
+      'Snowman Happy Holidays Tag',
+    ],
+    type: 'package',
+  },
+  {
+    id: 'pkg-charminar-gift',
+    name: 'Charminar Signature Gift Basket',
+    tag: 'Personal Note',
+    weight: 'Named gift hamper',
     category: 'Bundle',
     description:
-      'Complete package: dried fish, palm oil, spices, garri, egusi, ogbono, and more - 50kg mega pack',
-    priceNaira: 5000,
-    image: IMAGES.palmOilSpices,
+      'A named, hand-delivered basket with Charminar basmati rice, cornflakes, cooking oil, dinnerware box, and a handwritten To/From tag — wrapped in white tulle and a crimson bow.',
+    priceNaira: 180000,
+    image: IMAGES.jollofSuya,
+    photo: IMAGES.giftTag,
+    itemsList: [
+      'Charminar Basmati Rice',
+      'Fun Snax Cornflakes',
+      'Cooking Oil & Beverage Bottle',
+      'LS6 Dinnerware Gift Box',
+      'Handwritten To/From Gift Card',
+      'Tulle Wrap & Red Ribbon Bow',
+    ],
     type: 'package',
   },
 ];
@@ -239,7 +380,7 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Silky hand-pounded Ondo white yam served with toasted egusi melon seed soup, stockfish, smoked catfish, and braised beef.',
     priceNaira: 6500,
-    image: IMAGES.heroFeast,
+    image: IMAGES.palmOilSpices,
     type: 'dish',
   },
   {
@@ -251,7 +392,7 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Long-grain parboiled rice simmered over open embers in roasted red pepper reduction, served with caramelized dodo and suya chicken.',
     priceNaira: 5800,
-    image: IMAGES.jollofSuya,
+    image: IMAGES.staplesGrains,
     type: 'dish',
   },
   {
@@ -263,7 +404,7 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Fresh river catfish poached in aromatic uda, uziza leaf, and calabash nutmeg broth with boiled yam medallions.',
     priceNaira: 7200,
-    image: IMAGES.heroFeast,
+    image: IMAGES.driedSeafood,
     type: 'dish',
   },
   {
@@ -299,7 +440,7 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Warm golden nutmeg puff-puff bites served with ginger-pineapple hibiscus zobo chilled in stoneware.',
     priceNaira: 2800,
-    image: IMAGES.jollofSuya,
+    image: IMAGES.blueBasin,
     type: 'dish',
   },
 ];
@@ -308,7 +449,7 @@ export const GUEST_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-1',
     quote:
-      'Before switching to HTML Foods, half of our dried catfish parcels arrived crushed or stale. Their 5kg vacuum-sealed pack landed in Houston in 5 days smelling like fresh Akure market smoke.',
+      'Before switching to HTML Chops, half of our dried catfish parcels arrived crushed or stale. Their 5kg vacuum-sealed pack landed in Houston in 5 days smelling like fresh Akure market smoke.',
     author: 'Dr. Bukola Adeyemi',
     role: 'Consultant Pediatrician · Houston & Ibadan',
     orderDetail: '5kg Dried Fish & 25L Palm Oil Order',
@@ -332,10 +473,103 @@ export const GUEST_REVIEWS: ReviewItem[] = [
 ];
 
 export const HERO_STATS = [
-  { value: '100+', label: 'Products & Fresh Dishes' },
-  { value: 'All 36 States', label: 'Worldwide Dispatch' },
-  { value: '5,000+', label: 'Orders Shipped & Served' },
+  { value: '5', label: 'Christmas Hamper Options' },
+  { value: 'All 36 States', label: 'Nationwide Gift Dispatch' },
+  { value: '32', label: 'Items in Flagship Option A' },
   { value: '4.9 / 5', label: 'Rating · Verified Guests' },
+];
+
+export interface HamperGalleryItem {
+  src: string;
+  alt: string;
+  caption: string;
+  badge: string;
+  story: string;
+  featuredItems: string[];
+  linkedProductId: string;
+}
+
+export const HAMPER_GALLERY: HamperGalleryItem[] = [
+  {
+    src: IMAGES.heroFeast,
+    alt: 'Holiday wicker hamper with Vitali spread and India Gate rice',
+    caption: 'Happy Holidays wrap',
+    badge: 'Signature Wrap',
+    story:
+      'Wrapped in crisp white tulle with curling crimson ribbon and a cheerful snowman tag — packed with everyday breakfast and cooking favorites.',
+    featuredItems: ['Vitali Bread Spread', 'India Gate Basmati', 'Fun Snax Cornflakes', 'Cooking Oil'],
+    linkedProductId: 'pkg-vitali-rice',
+  },
+  {
+    src: IMAGES.palmOilSpices,
+    alt: 'Open wicker basket with cashews, Golden Penny sugar and cornflakes',
+    caption: 'Cashew & sugar basket',
+    badge: 'Packing Table',
+    story:
+      'Hand-arranged red-weave wicker basket loaded with crunchy chinchin jars, roasted nuts, Exeter corned beef, and Golden Penny cube sugar.',
+    featuredItems: ['Roasted Cashews', 'Chinchin Jar', 'Exeter Corned Beef', 'Golden Penny Sugar'],
+    linkedProductId: 'pkg-wicker-cashew',
+  },
+  {
+    src: IMAGES.jollofSuya,
+    alt: 'Named Charminar gift hamper with red bow and tulle',
+    caption: 'Named gift basket',
+    badge: 'Bespoke Bow',
+    story:
+      'A tall presentation hamper anchored by Charminar Basmati rice, dinnerware gift box, oil, and a personalized greeting card.',
+    featuredItems: ['Charminar Basmati Rice', 'LS6 Dinnerware Box', 'Handwritten Card', 'Red Satin Bow'],
+    linkedProductId: 'pkg-charminar-gift',
+  },
+  {
+    src: IMAGES.akureDiningRoom,
+    alt: 'Christmas hamper on a car boot ready for delivery',
+    caption: 'Same-day dispatch',
+    badge: 'Out for Delivery',
+    story:
+      'Fresh off our dispatch line and loaded for same-day local delivery — complete with Fashion LS6 tableware and canned pantry staples.',
+    featuredItems: ['Fashion LS6 Set', 'Corn Flakes', 'Marrowfat Peas', 'Merry Christmas Tag'],
+    linkedProductId: 'pkg-hamper-d',
+  },
+  {
+    src: IMAGES.driedSeafood,
+    alt: 'Close-up of cornflakes, green peas and fashion box hamper',
+    caption: 'Packed with care',
+    badge: 'Tulle Finish',
+    story:
+      'Every tin, cereal box, and dinnerware gift is cushioned upright inside the woven basket before being sealed in protective tulle.',
+    featuredItems: ['Sweet Corn & Peas', 'Baked Beans', 'Corn Flakes', 'Fashion LS6 Box'],
+    linkedProductId: 'pkg-hamper-b',
+  },
+  {
+    src: IMAGES.staplesGrains,
+    alt: 'Wicker hamper with Vitali spread, rice and snowman tag',
+    caption: 'Basmati & spread',
+    badge: 'Family Favorite',
+    story:
+      'Loaded with aged India Gate Basmati rice, Vitali bread spread, breakfast flakes, and golden oil — ready for holiday mornings.',
+    featuredItems: ['India Gate Rice', 'Vitali Spread', 'Cornflakes', 'Snowman Gift Tag'],
+    linkedProductId: 'pkg-vitali-rice',
+  },
+  {
+    src: IMAGES.blueBasin,
+    alt: 'Blue basin hamper with cornflakes and Golden Penny',
+    caption: 'Family starter pack',
+    badge: 'Reusable Basin',
+    story:
+      'Packed in a sturdy reusable household basin with cornflakes, Golden Penny sugar, cocoa beverages, peanuts, and a celebratory sparkling bottle.',
+    featuredItems: ['Reusable Blue Basin', 'Fun Snax Cornflakes', 'Golden Penny Sugar', 'Sparkling Bottle'],
+    linkedProductId: 'pkg-hamper-e',
+  },
+  {
+    src: IMAGES.giftTag,
+    alt: 'Handwritten hamper gift tag on a wicker basket',
+    caption: 'Personal notes',
+    badge: 'Handwritten Card',
+    story:
+      'Every corporate and family gift includes a custom handwritten To / From card tied neatly with red ribbon before dispatch.',
+    featuredItems: ['Custom To/From Note', 'Vitali Spread', 'India Gate Rice', 'Wicker Weave'],
+    linkedProductId: 'pkg-charminar-gift',
+  },
 ];
 
 export interface TrustedCitySlide {

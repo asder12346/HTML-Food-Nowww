@@ -1,0 +1,16 @@
+{
+  "name": "HTML Chops — Akure Restaurant & Christmas Hampers",
+  "short_name": "HTML Chops",
+  "description": "Authentic Nigerian dining in Akure and curated Christmas Hampers 2026 delivered across all 36 states.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF9",
+  "theme_color": "#E11D1D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

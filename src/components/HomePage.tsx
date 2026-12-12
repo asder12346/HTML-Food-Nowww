@@ -1,11 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Expand,
   ExternalLink,
   MessageCircle,
-  Plus,
-  Search,
+  Sparkles,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -14,7 +16,7 @@ import {
   EXPORT_CATEGORIES,
   EXPORT_FILTER_TABS,
   GUEST_REVIEWS,
-  HERO_STATS,
+  HAMPER_GALLERY,
   IMAGES,
   PANTRY_PRODUCTS,
   WHATSAPP_CATALOG_URL,
@@ -22,8 +24,13 @@ import {
   formatNaira,
   type DishCategoryKey,
   type ExportCategoryKey,
+  type PantryProduct,
 } from '../data/catalog';
+import { AnimatedProofStrip } from './AnimatedProofStrip';
+import { GalleryLightboxModal, ProductInspectModal } from './CatalogModals';
+import { CatalogPackageCard } from './CatalogPackageCard';
 import { ContactSection } from './ContactSection';
+import { HamperSpotlightCarousel } from './HamperSpotlightCarousel';
 import type { ActivePage } from './Navbar';
 import { ResilientImage } from './ResilientImage';
 import { TrustedCitiesCarousel } from './TrustedCitiesCarousel';
@@ -52,6 +59,51 @@ const SPRING_BOUNCE = {
   mass: 0.78,
 };
 
+const HERO_SHOWCASE_SLIDES = [
+  {
+    src: IMAGES.heroFeast,
+    alt: 'Festive HTML Chops Christmas hamper wrapped in tulle with a Happy Holidays tag',
+    kicker: 'Christmas 2026',
+    title: 'Hand-packed hampers, ready to gift',
+    badge: 'From ₦100,000',
+    productId: 'pkg-vitali-rice',
+  },
+  {
+    src: IMAGES.jollofSuya,
+    alt: 'Named Charminar Basmati gift hamper with crimson ribbon bow',
+    kicker: 'Signature Gift',
+    title: 'Charminar rice & dinnerware basket',
+    badge: '₦180,000',
+    productId: 'pkg-charminar-gift',
+  },
+  {
+    src: IMAGES.palmOilSpices,
+    alt: 'Open red-weave wicker basket packed with cashews, sugar, and cornflakes',
+    kicker: 'Fresh Off the Table',
+    title: 'Cashews, sugar & crunchy chinchin',
+    badge: '₦85,000',
+    productId: 'pkg-wicker-cashew',
+  },
+  {
+    src: IMAGES.giftTag,
+    alt: 'Handwritten To/From holiday gift tag tied with red ribbon',
+    kicker: 'Personal Touch',
+    title: 'Handwritten To / From gift cards',
+    badge: 'Included Free',
+    productId: 'pkg-hamper-a',
+  },
+];
+
+const MARQUEE_ITEMS = [
+  'Christmas Hampers 2026',
+  'All 36 States Delivery',
+  'Tulle & Crimson Ribbon Wrap',
+  'Handwritten To / From Gift Tags',
+  'Fonts Hall Complex, Akure',
+  'Options A–E Worth ₦100k–₦300k',
+  'Freshly Pounded Yam & Wood-Fired Jollof',
+];
+
 export function HomePage({
   onAddToCart,
   onNavigate,
@@ -63,48 +115,47 @@ export function HomePage({
     useState<ExportCategoryKey>('All');
   const [selectedDishFilter, setSelectedDishFilter] =
     useState<DishCategoryKey>('All');
-  const [heroSearch, setHeroSearch] = useState('');
+  const [heroSlideIndex, setHeroSlideIndex] = useState(0);
+  const [heroDirection, setHeroDirection] = useState(1);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const [inspectedProduct, setInspectedProduct] =
+    useState<PantryProduct | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const normalizedQuery = heroSearch.trim().toLowerCase();
+  const activeHeroSlide = HERO_SHOWCASE_SLIDES[heroSlideIndex];
 
-  const filteredPackages = PANTRY_PRODUCTS.filter((p) => {
-    const matchesTab =
-      selectedExportFilter === 'All' || p.category === selectedExportFilter;
-    const matchesQuery =
-      !normalizedQuery ||
-      p.name.toLowerCase().includes(normalizedQuery) ||
-      p.description.toLowerCase().includes(normalizedQuery) ||
-      p.category.toLowerCase().includes(normalizedQuery);
-    return matchesTab && matchesQuery;
-  });
-
-  const filteredDishes = DINING_MENU.filter((d) => {
-    const matchesTab =
-      selectedDishFilter === 'All' || d.category === selectedDishFilter;
-    const matchesQuery =
-      !normalizedQuery ||
-      d.name.toLowerCase().includes(normalizedQuery) ||
-      d.description.toLowerCase().includes(normalizedQuery) ||
-      d.category.toLowerCase().includes(normalizedQuery);
-    return matchesTab && matchesQuery;
-  });
-
-  const handleHeroSearchSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (!normalizedQuery) {
-      onNavigate('menu-location', 'dining-menu-section');
-      return;
-    }
-    const dishMatch = DINING_MENU.some(
-      (d) =>
-        d.name.toLowerCase().includes(normalizedQuery) ||
-        d.description.toLowerCase().includes(normalizedQuery)
-    );
-    const targetId = dishMatch ? 'home-dining-menu' : 'featured-packages';
-    document
-      .getElementById(targetId)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const goToHeroSlide = (nextIdx: number) => {
+    const normalized =
+      (nextIdx + HERO_SHOWCASE_SLIDES.length) % HERO_SHOWCASE_SLIDES.length;
+    setHeroDirection(nextIdx >= heroSlideIndex ? 1 : -1);
+    setHeroSlideIndex(normalized);
   };
+
+  useEffect(() => {
+    if (heroPaused) return;
+    const timer = window.setInterval(() => {
+      setHeroDirection(1);
+      setHeroSlideIndex((prev) => (prev + 1) % HERO_SHOWCASE_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [heroPaused]);
+
+  const handleInspectById = (productId: string) => {
+    const match = PANTRY_PRODUCTS.find((p) => p.id === productId);
+    if (match) {
+      setInspectedProduct(match);
+    }
+  };
+
+  const filteredPackages =
+    selectedExportFilter === 'All'
+      ? PANTRY_PRODUCTS
+      : PANTRY_PRODUCTS.filter((p) => p.category === selectedExportFilter);
+
+  const filteredDishes =
+    selectedDishFilter === 'All'
+      ? DINING_MENU
+      : DINING_MENU.filter((d) => d.category === selectedDishFilter);
 
   return (
     <main className="bg-white text-[#18181B]">
@@ -112,48 +163,45 @@ export function HomePage({
       <section className="bg-gradient-to-b from-[#FFF5E6] via-[#FFFBF3] to-white border-b border-[#F2ECE1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <p className="text-sm font-semibold text-[#E11D1D] tracking-tight">
-                Akure Flagship Restaurant & Pantry · Trusted Across Nigeria
-              </p>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.06] tracking-tight text-[#18181B] text-balance">
-                Hyper Tasty Nigerian Meals & Pantry Staples
-              </h1>
-              <p className="text-base sm:text-lg text-[#52525B] leading-relaxed max-w-xl">
-                Dine inside our warm Akure dining room or order authentic
-                Nigerian foodstuffs — from vacuum-sealed dried catfish and
-                cold-pressed red palm oil to wood-fired party jollof and pounded
-                yam delivered to your door.
-              </p>
-
-              {/* Interactive Search / Find Bar inspired by reference image */}
-              <form
-                onSubmit={handleHeroSearchSubmit}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 max-w-xl pt-1"
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:col-span-6 space-y-6"
+            >
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.05 }}
+                className="text-sm font-semibold text-[#E11D1D] tracking-tight"
               >
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-[#71717A] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={heroSearch}
-                    onChange={(e) => setHeroSearch(e.target.value)}
-                    placeholder="Search jollof, pounded yam, dried fish, palm oil..."
-                    aria-label="Search Nigerian dishes or foodstuff packages"
-                    className="w-full h-12 pl-10 pr-4 text-sm bg-white border border-[#E5DFD3] rounded-xl text-[#18181B] placeholder:text-[#8A857C] shadow-xs focus:outline-2 focus:outline-[#E11D1D]"
-                  />
-                </div>
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.03, y: -1 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={SPRING_BOUNCE}
-                  className="h-12 px-6 text-sm font-semibold text-white bg-[#E11D1D] hover:bg-[#C81818] rounded-xl shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Find Food
-                </motion.button>
-              </form>
+                Akure Flagship Restaurant & Pantry · Trusted Across Nigeria
+              </motion.p>
+              <motion.h1
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.1 }}
+                className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.06] tracking-tight text-[#18181B] text-balance"
+              >
+                Hyper Tasty Nigerian Meals & Pantry Staples
+              </motion.h1>
+              <motion.p
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.16 }}
+                className="text-base sm:text-lg text-[#52525B] leading-relaxed max-w-xl"
+              >
+                Dine in Akure or send a Christmas hamper. Our WhatsApp catalog
+                baskets are packed with rice, oil, cornflakes, spreads, and
+                handwritten tags — then wrapped in tulle for gifting.
+              </motion.p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.22 }}
+                className="flex flex-wrap items-center gap-3 pt-1"
+              >
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.03, y: -2 }}
@@ -182,59 +230,178 @@ export function HomePage({
                   <Calendar className="w-4 h-4 text-[#E11D1D]" />
                   <span>Reserve a Table</span>
                 </button>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
-            {/* Right Column: Bright Sculptural Dish Showcase */}
+            {/* Right Column: Auto-Playing Interactive Real Hamper Carousel */}
             <motion.div
-              whileHover={{ y: -5, scale: 1.015 }}
-              transition={SPRING_BOUNCE}
-              className="lg:col-span-6 flex justify-center"
+              initial={{ opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              onMouseEnter={() => setHeroPaused(true)}
+              onMouseLeave={() => setHeroPaused(false)}
+              className="lg:col-span-6 flex flex-col items-center gap-3.5"
             >
-              <div className="relative w-full max-w-[540px] aspect-[4/3] rounded-3xl overflow-hidden border-4 border-white shadow-[0_24px_60px_-15px_rgba(24,24,27,0.14)] bg-[#FAF4EA]">
-                <ResilientImage
-                  src={IMAGES.heroFeast}
-                  alt="Smoky party jollof rice, hand-pounded yam with egusi soup, grilled catfish, and fried plantain at HTML Foods Akure"
-                  className="w-full h-full object-cover"
-                />
+              <motion.div
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={SPRING_BOUNCE}
+                className="relative w-full max-w-[540px] aspect-[4/3] rounded-3xl overflow-hidden border-4 border-white shadow-[0_24px_60px_-15px_rgba(24,24,27,0.16)] bg-[#FAF4EA]"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleInspectById(activeHeroSlide.productId)}
+                  aria-label={`Inspect ${activeHeroSlide.title}`}
+                  className="w-full h-full block relative cursor-pointer"
+                >
+                  <AnimatePresence mode="wait" custom={heroDirection}>
+                    <motion.div
+                      key={activeHeroSlide.src}
+                      custom={heroDirection}
+                      initial={{ opacity: 0.35, x: heroDirection * 24, scale: 1.02 }}
+                      animate={{ opacity: 1, x: 0, scale: 1 }}
+                      exit={{ opacity: 0.35, x: heroDirection * -24, scale: 0.98 }}
+                      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full h-full"
+                    >
+                      <ResilientImage
+                        src={activeHeroSlide.src}
+                        alt={activeHeroSlide.alt}
+                        className="w-full h-full object-cover"
+                      />
+                    </motion.div>
+                  </AnimatePresence>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#18181B]/70 via-[#18181B]/10 to-transparent" />
+                </button>
+
+                {/* Prev / Next Carousel Buttons */}
+                <button
+                  type="button"
+                  onClick={() => goToHeroSlide(heroSlideIndex - 1)}
+                  aria-label="Previous hamper slide"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#18181B] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToHeroSlide(heroSlideIndex + 1)}
+                  aria-label="Next hamper slide"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#18181B] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleInspectById(activeHeroSlide.productId)}
+                  className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs px-3 py-1.5 text-[11px] font-bold text-[#18181B] shadow-sm hover:bg-[#FFC700] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#E11D1D]" />
+                  <span>Inspect Basket</span>
+                </button>
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 pointer-events-none">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#FFC700]">
+                      {activeHeroSlide.kicker}
+                    </p>
+                    <p className="font-display text-lg sm:text-xl font-bold text-white leading-tight">
+                      {activeHeroSlide.title}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#18181B] shadow-xs">
+                    {activeHeroSlide.badge}
+                  </span>
+                </div>
+              </motion.div>
+
+              {/* Interactive Thumbnail Selector with Progress Bar */}
+              <div
+                className="w-full max-w-[540px] grid grid-cols-4 gap-2.5"
+                role="tablist"
+                aria-label="Preview packed hamper photos"
+              >
+                {HERO_SHOWCASE_SLIDES.map((slide, idx) => {
+                  const isActive = idx === heroSlideIndex;
+                  return (
+                    <button
+                      key={slide.src}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => goToHeroSlide(idx)}
+                      className={`group relative aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                        isActive
+                          ? 'border-[#E11D1D] ring-2 ring-[#E11D1D]/25 scale-[1.02]'
+                          : 'border-white/90 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <ResilientImage
+                        src={slide.src}
+                        alt={slide.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {isActive && !heroPaused && (
+                        <motion.span
+                          key={`progress-${heroSlideIndex}`}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 4.5, ease: 'linear' }}
+                          style={{ transformOrigin: 'left center' }}
+                          className="absolute inset-x-0 bottom-0 h-1 bg-[#FFC700]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </motion.div>
           </div>
 
-          {/* 4-Column Proof Strip */}
-          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 bg-white border border-[#EFEAE0] rounded-2xl p-6 sm:p-7 shadow-[0_8px_24px_-12px_rgba(24,24,27,0.06)]">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="space-y-1">
-                <div className="font-display text-2xl sm:text-3xl font-bold text-[#18181B] tabular-nums">
-                  {stat.value}
-                </div>
-                <div className="text-xs sm:text-sm text-[#52525B]">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Animated 4-Column Proof Strip */}
+          <AnimatedProofStrip />
         </div>
       </section>
+
+      {/* Scrolling Highlight Marquee Ribbon */}
+      <div
+        aria-hidden="true"
+        className="border-b border-[#EFEAE0] bg-[#FAF4E8]/80 overflow-hidden py-3 select-none"
+      >
+        <div className="animate-marquee">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className="inline-flex items-center gap-3 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-[#52525B]"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E11D1D]" />
+              <span>{item}</span>
+            </span>
+          ))}
+        </div>
+      </div>
 
       {/* 3 Vibrant Featured Combo Cards (Saffron Gold / Warm Cream / Chili Red) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Card 1: Golden Saffron */}
           <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
             whileHover={{ y: -6, scale: 1.015 }}
             transition={SPRING_BOUNCE}
             className="rounded-2xl bg-[#FFC700] text-[#18181B] p-6 flex items-center justify-between gap-4 overflow-hidden shadow-xs"
           >
             <div className="space-y-2.5 flex-1">
               <p className="text-xs font-bold tracking-wide uppercase opacity-80">
-                Best Value · 50kg Pack
+                Flagship · 32 Items
               </p>
               <h3 className="font-display text-2xl font-bold leading-tight">
-                Ultimate Bundle
+                Hamper A
               </h3>
               <p className="text-xs sm:text-sm opacity-85 leading-snug">
-                Dried fish, palm oil, garri, egusi & spices — ₦5,000
+                Grand Christmas basket with dinner set — ₦300,000
               </p>
               <motion.button
                 type="button"
@@ -242,13 +409,13 @@ export function HomePage({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_BOUNCE}
                 onClick={() => {
-                  const mega = PANTRY_PRODUCTS[7];
+                  const mega = PANTRY_PRODUCTS[0];
                   onAddToCart({
                     id: mega.id,
                     name: mega.name,
                     priceNaira: mega.priceNaira,
                     meta: `${mega.weight} · ${mega.category}`,
-                    image: mega.image,
+                    image: mega.photo,
                     type: 'package',
                   });
                 }}
@@ -260,8 +427,8 @@ export function HomePage({
             </div>
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 border-4 border-white/60 shadow-md">
               <ResilientImage
-                src={IMAGES.palmOilSpices}
-                alt="Ultimate Nigerian Foodstuff Bundle"
+                src={IMAGES.jollofSuya}
+                alt="Christmas Hamper Option A gift basket"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -269,19 +436,22 @@ export function HomePage({
 
           {/* Card 2: Warm Vanilla Cream */}
           <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
             whileHover={{ y: -6, scale: 1.015 }}
-            transition={SPRING_BOUNCE}
+            transition={{ ...SPRING_BOUNCE, delay: 0.06 }}
             className="rounded-2xl bg-[#FAF4E8] border border-[#EFE6D5] text-[#18181B] p-6 flex items-center justify-between gap-4 overflow-hidden shadow-xs"
           >
             <div className="space-y-2.5 flex-1">
               <p className="text-xs font-bold tracking-wide uppercase text-[#E11D1D]">
-                Akure Signature · 20 mins
+                Popular · Basmati 5kg
               </p>
               <h3 className="font-display text-2xl font-bold leading-tight">
-                Pounded Yam
+                Hamper C
               </h3>
               <p className="text-xs sm:text-sm text-[#52525B] leading-snug">
-                Silky white yam & royal egusi soup — ₦6,500
+                India Gate rice, oats & dinner set — ₦200,000
               </p>
               <motion.button
                 type="button"
@@ -289,14 +459,14 @@ export function HomePage({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_BOUNCE}
                 onClick={() => {
-                  const yam = DINING_MENU[0];
+                  const hamper = PANTRY_PRODUCTS[2];
                   onAddToCart({
-                    id: yam.id,
-                    name: yam.name,
-                    priceNaira: yam.priceNaira,
-                    meta: `${yam.category} · ${yam.prepTime}`,
-                    image: yam.image,
-                    type: 'dish',
+                    id: hamper.id,
+                    name: hamper.name,
+                    priceNaira: hamper.priceNaira,
+                    meta: `${hamper.weight} · ${hamper.category}`,
+                    image: hamper.photo,
+                    type: 'package',
                   });
                 }}
                 className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#E11D1D] hover:bg-[#C81818] rounded-full shadow-xs cursor-pointer"
@@ -307,8 +477,8 @@ export function HomePage({
             </div>
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 border-4 border-white shadow-md">
               <ResilientImage
-                src={IMAGES.heroFeast}
-                alt="Akure Pounded Yam and Egusi Royal"
+                src={IMAGES.staplesGrains}
+                alt="Christmas Hamper Option C with basmati rice"
                 className="w-full h-full object-cover"
               />
             </div>
@@ -316,19 +486,22 @@ export function HomePage({
 
           {/* Card 3: Vivid Chili Red */}
           <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
             whileHover={{ y: -6, scale: 1.015 }}
-            transition={SPRING_BOUNCE}
+            transition={{ ...SPRING_BOUNCE, delay: 0.12 }}
             className="rounded-2xl bg-[#E11D1D] text-white p-6 flex items-center justify-between gap-4 overflow-hidden shadow-xs"
           >
             <div className="space-y-2.5 flex-1">
               <p className="text-xs font-bold tracking-wide uppercase text-white/85">
-                Wood-Fired · 15 mins
+                Sweet Start · ₦100k
               </p>
               <h3 className="font-display text-2xl font-bold leading-tight">
-                Party Jollof
+                Hamper E
               </h3>
               <p className="text-xs sm:text-sm text-white/90 leading-snug">
-                Open-ember jollof, dodo & suya chicken — ₦5,800
+                Custard, Milo, oil & 6-piece dinner set — ₦100,000
               </p>
               <motion.button
                 type="button"
@@ -336,14 +509,14 @@ export function HomePage({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_BOUNCE}
                 onClick={() => {
-                  const jollof = DINING_MENU[1];
+                  const hamper = PANTRY_PRODUCTS[4];
                   onAddToCart({
-                    id: jollof.id,
-                    name: jollof.name,
-                    priceNaira: jollof.priceNaira,
-                    meta: `${jollof.category} · ${jollof.prepTime}`,
-                    image: jollof.image,
-                    type: 'dish',
+                    id: hamper.id,
+                    name: hamper.name,
+                    priceNaira: hamper.priceNaira,
+                    meta: `${hamper.weight} · ${hamper.category}`,
+                    image: hamper.photo,
+                    type: 'package',
                   });
                 }}
                 className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#E11D1D] bg-white hover:bg-[#FFF5F5] rounded-full shadow-xs cursor-pointer"
@@ -354,14 +527,21 @@ export function HomePage({
             </div>
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden shrink-0 border-4 border-white/35 shadow-md">
               <ResilientImage
-                src={IMAGES.jollofSuya}
-                alt="Smoky Wood-Fired Party Jollof"
+                src={IMAGES.blueBasin}
+                alt="Christmas Hamper Option E starter basket"
                 className="w-full h-full object-cover"
               />
             </div>
           </motion.div>
         </div>
       </section>
+
+      {/* Interactive Christmas Hamper Options A–E Spotlight Carousel */}
+      <HamperSpotlightCarousel
+        onAddToCart={onAddToCart}
+        onInspect={setInspectedProduct}
+        cartQuantities={cartQuantities}
+      />
 
       {/* Export Categories Overview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 border-t border-[#EFEAE0]">
@@ -371,10 +551,10 @@ export function HomePage({
               Export Categories
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#18181B] text-balance">
-              Authentic Nigerian Foodstuffs
+              Christmas Hampers & Pantry Gifts
             </h2>
             <p className="text-base text-[#52525B]">
-              Premium quality products shipped worldwide from Nigeria
+              Real packed baskets from our WhatsApp catalog — tulle, bows, and holiday tags included.
             </p>
           </div>
           <a
@@ -389,15 +569,17 @@ export function HomePage({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {EXPORT_CATEGORIES.map((category) => (
+          {EXPORT_CATEGORIES.map((category, idx) => (
             <motion.button
               key={category.id}
               type="button"
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               whileHover={{ y: -6, scale: 1.015 }}
               whileTap={{ scale: 0.975 }}
-              transition={SPRING_BOUNCE}
+              transition={{ ...SPRING_BOUNCE, delay: idx * 0.05 }}
               onClick={() => {
-                setHeroSearch('');
                 setSelectedExportFilter(category.filterKey);
                 document
                   .getElementById('featured-packages')
@@ -405,12 +587,13 @@ export function HomePage({
               }}
               className="group text-left bg-[#FFFDF9] border border-[#EFEAE0] rounded-2xl overflow-hidden hover:border-[#E11D1D]/40 hover:shadow-md transition-all flex flex-col cursor-pointer"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F3EC]">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F3EC] relative">
                 <ResilientImage
                   src={category.image}
                   alt={category.name}
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#18181B]/35 via-transparent to-transparent opacity-80" />
               </div>
               <div className="p-5 flex-1 flex flex-col justify-between space-y-2">
                 <div>
@@ -448,7 +631,7 @@ export function HomePage({
               Popular Export Bundles
             </h2>
             <p className="text-base text-[#52525B]">
-              Our bestselling Nigerian foodstuff packages shipped worldwide
+              Options A–E plus ready-to-gift baskets packed from the live photos.
             </p>
           </div>
 
@@ -491,78 +674,80 @@ export function HomePage({
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
         >
           <AnimatePresence mode="popLayout">
-            {filteredPackages.map((item) => {
-              const qtyInCart = cartQuantities[item.id] || 0;
-              return (
-                <motion.article
-                  key={item.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  whileHover={{ y: -6, scale: 1.015 }}
-                  transition={SPRING_BOUNCE}
-                  className="bg-white border border-[#EFEAE0] hover:border-[#E11D1D]/40 hover:shadow-md rounded-2xl overflow-hidden flex flex-col transition-all"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F3EC]">
-                    <ResilientImage
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center flex-wrap gap-1.5 text-xs text-[#52525B]">
-                        <span className="font-semibold text-[#E11D1D]">
-                          {item.tag}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{item.weight}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{item.category}</span>
-                      </div>
-                      <h3 className="font-display text-lg font-bold text-[#18181B] leading-snug">
-                        {item.name}
-                      </h3>
-                      <p className="text-sm text-[#52525B] leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#F2ECE1] flex items-center justify-between gap-3">
-                      <span className="text-base font-bold text-[#18181B] tabular-nums">
-                        {formatNaira(item.priceNaira)}
-                      </span>
-                      <motion.button
-                        type="button"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.92 }}
-                        transition={SPRING_BOUNCE}
-                        onClick={() =>
-                          onAddToCart({
-                            id: item.id,
-                            name: item.name,
-                            priceNaira: item.priceNaira,
-                            meta: `${item.weight} · ${item.category}`,
-                            image: item.image,
-                            type: 'package',
-                          })
-                        }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#E11D1D] hover:bg-[#C81818] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>
-                          {qtyInCart > 0 ? `Added (${qtyInCart})` : 'Add to Cart'}
-                        </span>
-                      </motion.button>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
+            {filteredPackages.map((item) => (
+              <CatalogPackageCard
+                key={item.id}
+                item={item}
+                qtyInCart={cartQuantities[item.id] || 0}
+                onAddToCart={onAddToCart}
+                onInspect={setInspectedProduct}
+              />
+            ))}
           </AnimatePresence>
         </motion.div>
+      </section>
+
+      {/* Real packed hamper gallery */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 border-t border-[#EFEAE0]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-sm font-semibold text-[#E11D1D]">
+              Packed This Season
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#18181B] text-balance">
+              The Baskets, As They Leave Our Hands
+            </h2>
+            <p className="text-base text-[#52525B]">
+              Every photo is from our live WhatsApp catalog — real tulle, real
+              bows, real handwritten tags. Tap any photo to inspect what&apos;s inside.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52525B] bg-[#FAF4E8] border border-[#EAE0CE] px-3.5 py-2 rounded-full whitespace-nowrap shrink-0">
+            <Expand className="w-3.5 h-3.5 text-[#E11D1D]" />
+            <span>8 Real Packing Photos · Click to Zoom</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          {HAMPER_GALLERY.map((shot, index) => (
+            <motion.button
+              key={shot.src}
+              type="button"
+              onClick={() => setLightboxIndex(index)}
+              whileHover={{ y: -4, scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              transition={SPRING_BOUNCE}
+              aria-label={`Inspect photo: ${shot.caption}`}
+              className={`group relative overflow-hidden rounded-2xl border border-[#EFEAE0] bg-[#FAF4E8] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#E11D1D] ${
+                index === 0 || index === 5
+                  ? 'md:col-span-2 md:row-span-2 min-h-[260px]'
+                  : 'min-h-[175px] sm:min-h-[210px]'
+              }`}
+            >
+              <ResilientImage
+                src={shot.src}
+                alt={shot.alt}
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#18181B]/80 via-[#18181B]/10 to-transparent" />
+              <div className="absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-xs text-[10px] font-bold text-[#18181B] shadow-xs">
+                <span>{shot.badge}</span>
+              </div>
+              <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 backdrop-blur-xs text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <Expand className="w-3.5 h-3.5" />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex items-end justify-between gap-2">
+                <div>
+                  <span className="text-xs sm:text-sm font-bold text-white block">
+                    {shot.caption}
+                  </span>
+                  <span className="text-[11px] text-white/80 hidden sm:block line-clamp-1">
+                    {shot.featuredItems.slice(0, 3).join(' · ')}
+                  </span>
+                </div>
+              </div>
+            </motion.button>
+          ))}
+        </div>
       </section>
 
       {/* Akure Flagship Kitchen — Interactive Home Dining Menu with Enhanced Spring Bounce */}
@@ -662,12 +847,13 @@ export function HomePage({
                   transition={SPRING_BOUNCE}
                   className="group bg-white border border-[#EFEAE0] hover:border-[#E11D1D]/40 hover:shadow-lg rounded-2xl overflow-hidden flex flex-col transition-all"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F3EC]">
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-[#F7F3EC] relative">
                     <ResilientImage
                       src={dish.image}
                       alt={dish.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#18181B]/25 via-transparent to-transparent" />
                   </div>
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2">
@@ -695,7 +881,7 @@ export function HomePage({
                       <div className="flex items-center gap-2">
                         <a
                           href={buildWhatsAppOrderUrl(
-                            `Hello HTML Foods, I would like to order:\n• 1x ${dish.name} (${formatNaira(
+                            `Hello HTML Chops, I would like to order:\n• 1x ${dish.name} (${formatNaira(
                               dish.priceNaira
                             )})`
                           )}
@@ -765,11 +951,14 @@ export function HomePage({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {GUEST_REVIEWS.map((review) => (
+          {GUEST_REVIEWS.map((review, idx) => (
             <motion.blockquote
               key={review.id}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
               whileHover={{ y: -5, scale: 1.01 }}
-              transition={SPRING_BOUNCE}
+              transition={{ ...SPRING_BOUNCE, delay: idx * 0.06 }}
               className="bg-[#FFFDF9] border border-[#EFEAE0] rounded-2xl p-6 flex flex-col justify-between gap-6 shadow-xs"
             >
               <p className="text-sm sm:text-base text-[#18181B] leading-relaxed">
@@ -791,6 +980,21 @@ export function HomePage({
 
       {/* Contact Form directly below Testimonials */}
       <ContactSection />
+
+      <ProductInspectModal
+        product={inspectedProduct}
+        onClose={() => setInspectedProduct(null)}
+        onAddToCart={onAddToCart}
+        qtyInCart={inspectedProduct ? cartQuantities[inspectedProduct.id] || 0 : 0}
+      />
+
+      <GalleryLightboxModal
+        items={HAMPER_GALLERY}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+        onInspectProduct={handleInspectById}
+      />
     </main>
   );
 }

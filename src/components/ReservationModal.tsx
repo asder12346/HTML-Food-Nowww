@@ -23,7 +23,7 @@ export function ReservationModal({ isOpen, onClose }: ReservationModalProps) {
   if (!isOpen) return null;
 
   const message = [
-    'Hello HTML Foods! I would like to reserve a table at Fonts Hall Complex, Akure:',
+    'Hello HTML Chops! I would like to reserve a table at Fonts Hall Complex, Akure:',
     `• Guest Name: ${guestName.trim() || 'Guest'}`,
     phone.trim() ? `• Phone: ${phone.trim()}` : '',
     `• Party Size: ${guests} Guests`,

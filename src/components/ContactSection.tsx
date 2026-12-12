@@ -25,7 +25,7 @@ export function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
 
   const whatsAppText = [
-    'Hello HTML Foods! Contact Form Inquiry:',
+    'Hello HTML Chops! Contact Form Inquiry:',
     `• Name: ${name.trim() || 'Guest'}`,
     phone.trim() ? `• Phone: ${phone.trim()}` : '',
     email.trim() ? `• Email: ${email.trim()}` : '',
@@ -70,7 +70,7 @@ export function ContactSection() {
                 <div className="text-xs text-[#71717A]">Direct WhatsApp</div>
                 <a
                   href={buildWhatsAppOrderUrl(
-                    'Hello HTML Foods, I have a question.'
+                    'Hello HTML Chops, I have a question.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

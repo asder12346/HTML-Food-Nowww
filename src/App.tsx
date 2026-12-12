@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Sparkles, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { HomePage, type CartAddItem } from './components/HomePage';
@@ -58,6 +58,49 @@ export default function App() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
+
+  useEffect(() => {
+    const seoByNav: Record<NavKey, { title: string; description: string }> = {
+      home: {
+        title:
+          'HTML Chops — Akure Flagship Restaurant, Nigerian Meals & Christmas Hampers 2026',
+        description:
+          'Dine at Fonts Hall Complex, Akure or order HTML Chops Christmas Hampers 2026 (Options A–E) and authentic Nigerian dishes across all 36 states via WhatsApp.',
+      },
+      menu: {
+        title:
+          'Menu & Christmas Hampers 2026 — HTML Chops Akure & Nationwide Delivery',
+        description:
+          'Browse HTML Chops Akure dining menu (Pounded Yam, Wood-Fired Jollof, Catfish Pepper Soup) and Christmas Hamper packages A–E from ₦100,000 to ₦300,000.',
+      },
+      location: {
+        title:
+          'Akure Location, Hours & Directions — HTML Chops at Fonts Hall Complex',
+        description:
+          'Visit HTML Chops at Fonts Hall Complex, Opposite Agape Ministries, Akure-Ilesha Road, Akure, Ondo State. Open Monday–Sunday for dine-in and dispatch.',
+      },
+      contact: {
+        title:
+          'Contact & Bulk Catering — HTML Chops Akure, Abuja, Lagos & Export',
+        description:
+          'Message HTML Chops on WhatsApp (0906 701 9742) for custom Christmas hampers, corporate gifting, table reservations, and diaspora foodstuff export.',
+      },
+    };
+
+    const meta = seoByNav[activeNav] || seoByNav.home;
+    document.title = meta.title;
+
+    const updateMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    updateMeta('meta[name="description"]', meta.description);
+    updateMeta('meta[property="og:title"]', meta.title);
+    updateMeta('meta[property="og:description"]', meta.description);
+    updateMeta('meta[name="twitter:title"]', meta.title);
+    updateMeta('meta[name="twitter:description"]', meta.description);
+  }, [activeNav]);
 
   useEffect(() => {
     const burstTimer = window.setTimeout(() => {
@@ -131,11 +174,12 @@ export default function App() {
   }, [cartItems]);
 
   const floatingWhatsAppUrl = buildWhatsAppOrderUrl(
-    'Hello HTML Foods! I would like to place an order.'
+    'Hello HTML Chops! I would like to place an order.'
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#18181B]">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen flex flex-col bg-white text-[#18181B]">
       <Navbar
         activePage={activePage}
         activeNav={activeNav}
@@ -228,7 +272,7 @@ export default function App() {
                     <Sparkles className="w-4 h-4" />
                   </span>
                   <span className="text-xs font-bold text-[#E11D1D]">
-                    Welcome to HTML Foods
+                    Welcome to HTML Chops
                   </span>
                 </div>
                 <button
@@ -317,6 +361,7 @@ export default function App() {
           </button>
         </div>
       )}
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

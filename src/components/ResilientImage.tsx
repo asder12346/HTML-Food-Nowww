@@ -6,6 +6,7 @@ interface ResilientImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  fit?: 'cover' | 'contain';
 }
 
 export function ResilientImage({
@@ -13,8 +14,10 @@ export function ResilientImage({
   alt,
   className = '',
   fallbackLabel,
+  fit = 'cover',
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const fitClass = fit === 'contain' ? 'object-contain' : 'object-cover';
 
   if (hasError || !src) {
     return (
@@ -37,7 +40,7 @@ export function ResilientImage({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={className}
+      className={`${fitClass} ${className}`}
     />
   );
 }

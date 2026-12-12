@@ -72,7 +72,7 @@ export function Navbar({
           >
             <span className="w-2.5 h-2.5 rounded-full border-2 border-white" />
           </span>
-          <span>HTML FOODS</span>
+          <span>HTML CHOPS</span>
         </button>
 
         {/* Zone 2: Clean Centered Navigation Links (NO WhatsApp in Navbar) */}

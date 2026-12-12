@@ -64,7 +64,7 @@ export function CartDrawer({
   );
 
   const messageParts = [
-    'Hello HTML Foods! I would like to place an order:',
+    'Hello HTML Chops! I would like to place an order:',
     '',
     ...lines,
     '',
@@ -127,7 +127,7 @@ export function CartDrawer({
               <div className="pt-2 flex flex-col gap-2.5">
                 <a
                   href={buildWhatsAppOrderUrl(
-                    'Hello HTML Foods! I would like to place an order.'
+                    'Hello HTML Chops! I would like to place an order.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

@@ -54,11 +54,11 @@ export function Footer({ onNavigate }: FooterProps) {
                 <span className="w-2.5 h-2.5 rounded-full border-2 border-white" />
               </span>
               <h2 className="font-display text-2xl font-bold text-[#18181B] tracking-tight">
-                HTML FOODS
+                HTML CHOPS
               </h2>
             </div>
             <p className="text-sm text-[#52525B] leading-relaxed max-w-sm">
-              HTML Foods — hyper tasty meal language. Authentic Nigerian dining in
+              HTML Chops — hyper tasty meal language. Authentic Nigerian dining in
               Akure and premium Nigerian foodstuffs delivered across Nigeria and
               worldwide — from dried fish to palm oil and freshly roasted spices.
             </p>
@@ -170,7 +170,7 @@ export function Footer({ onNavigate }: FooterProps) {
               <li>
                 <a
                   href={buildWhatsAppOrderUrl(
-                    'Hello HTML Foods, I would like to place an order.'
+                    'Hello HTML Chops, I would like to place an order.'
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -198,7 +198,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="mt-12 pt-8 border-t border-[#EAE0CE] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
-          <p>© 2026 HTML Foods. All rights reserved.</p>
+          <p>© 2026 HTML Chops. All rights reserved.</p>
           <div className="flex items-center gap-5">
             <a
               href="https://instagram.com"
