@@ -16,8 +16,8 @@ import {
   DINING_MENU,
   DISH_FILTER_TABS,
   EXPORT_FILTER_TABS,
+  FOOD_IMAGES,
   GOOGLE_MAPS_URL,
-  IMAGES,
   LOCATION_ADDRESS,
   PANTRY_PRODUCTS,
   WHATSAPP_CATALOG_URL,
@@ -129,14 +129,14 @@ export function MenuLocationPage({
               onClick={() => jumpTo('dining-menu-section')}
               className="px-4 py-2 text-xs font-semibold text-[#18181B] bg-white border border-[#E5DFD3] hover:bg-[#FAF4E8] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Restaurant Dining Menu (6)
+              Restaurant Dining Menu ({DINING_MENU.length})
             </button>
             <button
               type="button"
               onClick={() => jumpTo('packages-section')}
               className="px-4 py-2 text-xs font-semibold text-[#18181B] bg-white border border-[#E5DFD3] hover:bg-[#FAF4E8] rounded-full transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Christmas Hampers & Packages (8)
+              Christmas Hampers & Packages ({PANTRY_PRODUCTS.length})
             </button>
             <button
               type="button"
@@ -385,7 +385,7 @@ export function MenuLocationPage({
           <div className="lg:col-span-6 flex">
             <div className="w-full rounded-2xl overflow-hidden border border-[#EFEAE0] bg-[#FAF4E8] aspect-[16/10] lg:aspect-auto lg:min-h-[460px] shadow-xs">
               <ResilientImage
-                src={IMAGES.akureDiningRoom}
+                src={FOOD_IMAGES.diningInterior}
                 alt="Warm timber dining room inside HTML Chops at Fonts Hall Complex, Akure"
                 className="w-full h-full object-cover"
               />

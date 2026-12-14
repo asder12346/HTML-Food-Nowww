@@ -27,6 +27,25 @@ export const IMAGES = {
   optionE: '/catalog/option-e.jpeg',
 } as const;
 
+export const FOOD_IMAGES = {
+  diningInterior: '/src/assets/images/dining_akure_interior_1797016900924.jpg',
+  heroOnlineFeast:
+    'https://images.unsplash.com/photo-1665332195309-9d75071138f0?auto=format&fit=crop&w=1200&q=85',
+  onlineJollofPlate:
+    'https://images.unsplash.com/photo-1664993101841-036f189719b6?auto=format&fit=crop&w=1200&q=85',
+  onlinePoundedYam:
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Egusi_soup_with_pounded_yam_and_assorted_meats.jpg?width=1200',
+  onlinePepperSoup:
+    'https://commons.wikimedia.org/wiki/Special:FilePath/A_bowl_of_catfish_peppersoup.jpg?width=1200',
+  onlineSuya:
+    'https://commons.wikimedia.org/wiki/Special:FilePath/Suya_with_pepper_sauce.jpg?width=1200',
+  foodJollofTray: '/food/akure-jollof-tray.jpeg',
+  foodSmallChops: '/food/small-chops-platter.jpeg',
+  foodFriedRice: '/food/fried-rice-tray.jpeg',
+  foodSpaghetti: '/food/stirfry-spaghetti.jpeg',
+  foodRiceEfo: '/food/rice-efo-riro.jpeg',
+} as const;
+
 export type ExportCategoryKey =
   | 'All'
   | 'Hampers'
@@ -380,7 +399,7 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Silky hand-pounded Ondo white yam served with toasted egusi melon seed soup, stockfish, smoked catfish, and braised beef.',
     priceNaira: 6500,
-    image: IMAGES.palmOilSpices,
+    image: FOOD_IMAGES.onlinePoundedYam,
     type: 'dish',
   },
   {
@@ -390,9 +409,21 @@ export const DINING_MENU: DiningDish[] = [
     spiceLevel: 'Mild Smoky',
     prepTime: '15 mins',
     description:
-      'Long-grain parboiled rice simmered over open embers in roasted red pepper reduction, served with caramelized dodo and suya chicken.',
+      'Long-grain parboiled rice simmered in roasted red pepper reduction with sweet carrots and green beans, served piping hot from our Akure kitchen.',
     priceNaira: 5800,
-    image: IMAGES.staplesGrains,
+    image: FOOD_IMAGES.foodJollofTray,
+    type: 'dish',
+  },
+  {
+    id: 'dish-fried-rice',
+    name: 'Special Akure Fried Rice & Diced Beef',
+    category: 'Rice & Grills',
+    spiceLevel: 'Mild Savory',
+    prepTime: '18 mins',
+    description:
+      'Aromatic golden fried rice tossed with tender diced beef, sweet green peas, carrots, and green bell peppers in a generous takeaway tray.',
+    priceNaira: 6200,
+    image: FOOD_IMAGES.foodFriedRice,
     type: 'dish',
   },
   {
@@ -404,43 +435,55 @@ export const DINING_MENU: DiningDish[] = [
     description:
       'Fresh river catfish poached in aromatic uda, uziza leaf, and calabash nutmeg broth with boiled yam medallions.',
     priceNaira: 7200,
-    image: IMAGES.driedSeafood,
+    image: FOOD_IMAGES.onlinePepperSoup,
     type: 'dish',
   },
   {
     id: 'dish-beef-suya',
-    name: 'Kilishi-Glazed Beef Suya Platter',
+    name: 'Kilishi-Glazed Beef Suya & Peppered Meat',
     category: 'Rice & Grills',
     spiceLevel: 'Spicy',
     prepTime: '18 mins',
     description:
-      'Prime sirloin strips dusted in house-roasted yaji peanut spice, seared over hardwood charcoal with red onions and roasted plantain.',
+      'Char-grilled spicy beef cuts served with fresh red onion rings and smoky Akure ata din-din pepper sauce.',
     priceNaira: 4900,
-    image: IMAGES.jollofSuya,
+    image: FOOD_IMAGES.onlineSuya,
     type: 'dish',
   },
   {
-    id: 'dish-ofada-ayamase',
-    name: 'Local Ofada Rice & Ayamase Stew',
-    category: 'Rice & Grills',
+    id: 'dish-rice-efo-riro',
+    name: 'Akure White Rice, Efo Riro & Peppered Beef',
+    category: 'Soups & Swallows',
     spiceLevel: 'Medium Heat',
     prepTime: '20 mins',
     description:
-      'Unpolished Ogun heirloom rice paired with green bell pepper designer sauce, iru locust beans, assorted meats, and boiled egg.',
-    priceNaira: 6200,
-    image: IMAGES.heroFeast,
+      'Steamed long-grain white rice paired with rich Ondo efo riro leafy greens stewed in palm oil, locust beans, and slow-braised peppered beef.',
+    priceNaira: 6000,
+    image: FOOD_IMAGES.foodRiceEfo,
     type: 'dish',
   },
   {
-    id: 'dish-puff-puff-zobo',
-    name: 'Spiced Puff-Puff & Zobo Flight',
+    id: 'dish-stirfry-spaghetti',
+    name: 'Peppered Chicken Stir-Fry Spaghetti',
+    category: 'Rice & Grills',
+    spiceLevel: 'Medium Spice',
+    prepTime: '15 mins',
+    description:
+      'Al dente spaghetti wok-tossed with shredded roasted chicken, sweet carrots, green beans, and house pepper sauce.',
+    priceNaira: 5200,
+    image: FOOD_IMAGES.foodSpaghetti,
+    type: 'dish',
+  },
+  {
+    id: 'dish-small-chops',
+    name: 'Akure Small Chops & Puff-Puff Platter',
     category: 'Small Plates & Drinks',
     spiceLevel: 'Sweet & Spiced',
-    prepTime: '10 mins',
+    prepTime: '12 mins',
     description:
-      'Warm golden nutmeg puff-puff bites served with ginger-pineapple hibiscus zobo chilled in stoneware.',
-    priceNaira: 2800,
-    image: IMAGES.blueBasin,
+      'Twin tray of warm golden puff-puff alongside crispy samosas, spring rolls, and peppered chicken bites — sealed fresh for Akure delivery.',
+    priceNaira: 4500,
+    image: FOOD_IMAGES.foodSmallChops,
     type: 'dish',
   },
 ];
@@ -465,10 +508,10 @@ export const GUEST_REVIEWS: ReviewItem[] = [
   {
     id: 'rev-3',
     quote:
-      'Whether ordering hot Party Jollof to our office in Victoria Island or restocking our family kitchen with the 50kg Ultimate Bundle, the packaging and flavor consistency are unmatched.',
+      'Whether ordering hot Party Jollof and Small Chops to our office in Alagbaka, Akure or sending family hampers across Ondo State, the packaging and flavor consistency are unmatched.',
     author: 'Folake Balogun-Wright',
-    role: 'Operations Director · Lagos & London',
-    orderDetail: '50kg Mega Pack · Quarterly Reorder',
+    role: 'Operations Director · Akure & London',
+    orderDetail: 'Office Tray Platter & Hamper Reorder',
   },
 ];
 
@@ -585,37 +628,37 @@ export interface TrustedCitySlide {
 
 export const TRUSTED_CITIES: TrustedCitySlide[] = [
   {
-    id: 'city-abuja',
-    title: 'Trusted in Abuja',
-    regionLabel: 'FCT · Wuse II, Maitama & Gwarinpa',
-    headline: 'Next-day vacuum-sealed pantry boxes & executive platters',
-    summary:
-      'Households and corporate kitchens across Abuja rely on our cold-pressed red palm oil, dried river catfish, and bulk 50kg bundles delivered airtight from Ondo State.',
-    metric: '1,400+ Abuja deliveries completed',
-    highlightOrder: '25L Palm Oil & 5kg Dried Fish Bundle',
-    image: IMAGES.palmOilSpices,
-  },
-  {
     id: 'city-akure',
     title: 'Trusted in Akure',
     regionLabel: 'Ondo State · Fonts Hall Complex Flagship',
-    headline: 'Hand-pounded yam & wood-fired jollof straight from the hearth',
+    headline: 'Hand-pounded yam, wood-fired jollof & fresh dining straight from the hearth',
     summary:
-      'Our flagship dining room on Akure-Ilesha Road serves fresh Ondo white yam, river catfish pepper soup, and same-hour hot meals across every neighborhood in Akure.',
+      'Our flagship dining room on Akure-Ilesha Road serves fresh Ondo white yam, river catfish pepper soup, small chops, and same-hour hot meals across every neighborhood in Akure.',
     metric: '2,200+ Akure dine-in & local orders',
     highlightOrder: 'Akure Pounded Yam & Egusi Royal',
-    image: IMAGES.akureDiningRoom,
+    image: FOOD_IMAGES.diningInterior,
   },
   {
-    id: 'city-lagos',
-    title: 'Trusted in Lagos',
-    regionLabel: 'Victoria Island, Lekki & Ikeja',
-    headline: 'Office party jollof spreads & quarterly family pantry restocks',
+    id: 'city-alagbaka',
+    title: 'Trusted in Alagbaka & FUTA',
+    regionLabel: 'Akure Metro · Alagbaka, FUTA & Oba-Ile',
+    headline: 'Office party jollof trays, fried rice & small chops delivered piping hot',
     summary:
-      'From Victoria Island boardroom lunches to Lekki family kitchens, Lagos customers trust our consistent spice blends, smoked fish packs, and punctual dispatch.',
-    metric: '1,800+ Lagos household & office reorders',
-    highlightOrder: '50kg Ultimate Foodstuff Bundle & Party Jollof',
-    image: IMAGES.jollofSuya,
+      'From Alagbaka executive offices to FUTA campus celebrations and Oba-Ile family dinners, Akure locals trust our consistent spice blends, sealed meal trays, and punctual dispatch.',
+    metric: '1,800+ Akure household & office reorders',
+    highlightOrder: 'Smoky Party Jollof & Small Chops Platter',
+    image: FOOD_IMAGES.foodJollofTray,
+  },
+  {
+    id: 'city-abuja',
+    title: 'Trusted Across Ondo & Abuja',
+    regionLabel: 'Ondo Town, Owo & FCT Abuja Dispatch',
+    headline: 'Next-day pantry boxes & festive Christmas 2026 hampers nationwide',
+    summary:
+      'Households across Ondo State and Abuja rely on our curated Christmas hampers, cold-pressed red palm oil, dried catfish, and bulk staples packed fresh in Akure.',
+    metric: '1,400+ regional & Abuja deliveries',
+    highlightOrder: 'Christmas Hamper Option A & Pantry Bundles',
+    image: IMAGES.palmOilSpices,
   },
 ];
 

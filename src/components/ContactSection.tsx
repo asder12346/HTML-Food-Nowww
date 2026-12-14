@@ -59,7 +59,7 @@ export function ContactSection() {
             <p className="text-base text-[#52525B] leading-relaxed">
               Send us a message for custom diaspora export crates, private
               dining at Fonts Hall Complex, or recurring office meal deliveries
-              in Akure, Abuja, and Lagos.
+              in Akure, Ondo State, and Abuja.
             </p>
           </div>
 
@@ -220,8 +220,9 @@ export function ContactSection() {
                     className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#E5DFD3] rounded-xl text-[#18181B] focus:outline-2 focus:outline-[#E11D1D]"
                   >
                     <option value="Akure">Akure</option>
+                    <option value="Ondo Town">Ondo Town</option>
                     <option value="Abuja">Abuja</option>
-                    <option value="Lagos">Lagos</option>
+                    <option value="Ibadan">Ibadan</option>
                     <option value="Other Nigerian State">
                       Other Nigerian State
                     </option>

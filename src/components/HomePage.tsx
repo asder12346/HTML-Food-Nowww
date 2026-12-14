@@ -15,6 +15,7 @@ import {
   DISH_FILTER_TABS,
   EXPORT_CATEGORIES,
   EXPORT_FILTER_TABS,
+  FOOD_IMAGES,
   GUEST_REVIEWS,
   HAMPER_GALLERY,
   IMAGES,
@@ -59,38 +60,53 @@ const SPRING_BOUNCE = {
   mass: 0.78,
 };
 
-const HERO_SHOWCASE_SLIDES = [
+interface HeroSlide {
+  src: string;
+  alt: string;
+  kicker: string;
+  title: string;
+  badge: string;
+  ctaLabel: string;
+  productId?: string;
+  sectionId?: string;
+}
+
+const HERO_SHOWCASE_SLIDES: HeroSlide[] = [
+  {
+    src: FOOD_IMAGES.heroOnlineFeast,
+    alt: 'Akure Jollof rice served with whole grilled fish, skewers, and fresh peppers',
+    kicker: 'Akure Flagship Kitchen',
+    title: 'Smoky Jollof, Grilled Fish & Skewers',
+    badge: 'From ₦5,800',
+    ctaLabel: 'View Dining Menu',
+    sectionId: 'home-dining-menu',
+  },
+  {
+    src: FOOD_IMAGES.foodSmallChops,
+    alt: 'HTML Chops Akure Small Chops platter with puff-puff, samosa, spring rolls, and peppered chicken',
+    kicker: 'Akure Small Chops',
+    title: 'Puff-Puff, Samosa & Peppered Chicken',
+    badge: '₦4,500',
+    ctaLabel: 'Order Small Chops',
+    sectionId: 'home-dining-menu',
+  },
+  {
+    src: FOOD_IMAGES.foodRiceEfo,
+    alt: 'Akure steamed white rice with fresh Ondo efo riro vegetable soup and peppered beef',
+    kicker: 'Freshly Cooked in Akure',
+    title: 'White Rice, Efo Riro & Peppered Beef',
+    badge: '₦6,000',
+    ctaLabel: 'Explore Akure Menu',
+    sectionId: 'home-dining-menu',
+  },
   {
     src: IMAGES.heroFeast,
     alt: 'Festive HTML Chops Christmas hamper wrapped in tulle with a Happy Holidays tag',
     kicker: 'Christmas 2026',
     title: 'Hand-packed hampers, ready to gift',
     badge: 'From ₦100,000',
+    ctaLabel: 'Inspect Basket',
     productId: 'pkg-vitali-rice',
-  },
-  {
-    src: IMAGES.jollofSuya,
-    alt: 'Named Charminar Basmati gift hamper with crimson ribbon bow',
-    kicker: 'Signature Gift',
-    title: 'Charminar rice & dinnerware basket',
-    badge: '₦180,000',
-    productId: 'pkg-charminar-gift',
-  },
-  {
-    src: IMAGES.palmOilSpices,
-    alt: 'Open red-weave wicker basket packed with cashews, sugar, and cornflakes',
-    kicker: 'Fresh Off the Table',
-    title: 'Cashews, sugar & crunchy chinchin',
-    badge: '₦85,000',
-    productId: 'pkg-wicker-cashew',
-  },
-  {
-    src: IMAGES.giftTag,
-    alt: 'Handwritten To/From holiday gift tag tied with red ribbon',
-    kicker: 'Personal Touch',
-    title: 'Handwritten To / From gift cards',
-    badge: 'Included Free',
-    productId: 'pkg-hamper-a',
   },
 ];
 
@@ -144,6 +160,18 @@ export function HomePage({
     const match = PANTRY_PRODUCTS.find((p) => p.id === productId);
     if (match) {
       setInspectedProduct(match);
+    }
+  };
+
+  const handleHeroSlideAction = (slide: HeroSlide) => {
+    if (slide.productId) {
+      handleInspectById(slide.productId);
+      return;
+    }
+    if (slide.sectionId) {
+      document
+        .getElementById(slide.sectionId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -249,8 +277,8 @@ export function HomePage({
               >
                 <button
                   type="button"
-                  onClick={() => handleInspectById(activeHeroSlide.productId)}
-                  aria-label={`Inspect ${activeHeroSlide.title}`}
+                  onClick={() => handleHeroSlideAction(activeHeroSlide)}
+                  aria-label={`${activeHeroSlide.ctaLabel}: ${activeHeroSlide.title}`}
                   className="w-full h-full block relative cursor-pointer"
                 >
                   <AnimatePresence mode="wait" custom={heroDirection}>
@@ -277,7 +305,7 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => goToHeroSlide(heroSlideIndex - 1)}
-                  aria-label="Previous hamper slide"
+                  aria-label="Previous showcase slide"
                   className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#18181B] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -285,7 +313,7 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => goToHeroSlide(heroSlideIndex + 1)}
-                  aria-label="Next hamper slide"
+                  aria-label="Next showcase slide"
                   className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/88 hover:bg-white text-[#18181B] shadow-md flex items-center justify-center cursor-pointer transition-transform hover:scale-105"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -293,11 +321,11 @@ export function HomePage({
 
                 <button
                   type="button"
-                  onClick={() => handleInspectById(activeHeroSlide.productId)}
+                  onClick={() => handleHeroSlideAction(activeHeroSlide)}
                   className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-white/92 backdrop-blur-xs px-3 py-1.5 text-[11px] font-bold text-[#18181B] shadow-sm hover:bg-[#FFC700] transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#E11D1D]" />
-                  <span>Inspect Basket</span>
+                  <span>{activeHeroSlide.ctaLabel}</span>
                 </button>
 
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 pointer-events-none">
@@ -932,7 +960,7 @@ export function HomePage({
         </motion.div>
       </section>
 
-      {/* Trusted Regional Carousel (Trusted in Abuja / Akure / Lagos) right above Testimonials */}
+      {/* Trusted Regional Carousel (Trusted in Akure / Alagbaka & FUTA / Abuja) right above Testimonials */}
       <TrustedCitiesCarousel />
 
       {/* Trusted Nigerians / Guest & Customer Reviews — Distinct Bricolage Grotesque font */}

@@ -81,7 +81,7 @@ export default function App() {
       },
       contact: {
         title:
-          'Contact & Bulk Catering — HTML Chops Akure, Abuja, Lagos & Export',
+          'Contact & Bulk Catering — HTML Chops Akure, Ondo State & Export',
         description:
           'Message HTML Chops on WhatsApp (0906 701 9742) for custom Christmas hampers, corporate gifting, table reservations, and diaspora foodstuff export.',
       },
